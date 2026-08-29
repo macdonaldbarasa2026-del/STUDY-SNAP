@@ -80,10 +80,10 @@ export const NoteView: React.FC<NoteViewProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-screen bg-app-bg pb-[var(--safe-bottom)]">
-      <header className="sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-app-card border-b border-app-border">
+    <div className="flex flex-col w-full min-h-full bg-app-bg pb-[calc(5rem+var(--safe-bottom))]">
+      <header className="sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-app-card/95 backdrop-blur-md border-b border-app-border">
         <div className="flex items-center gap-3">
-          <button onClick={() => setView('subject')} className="text-app-text">
+          <button onClick={() => setView('subject')} className="text-app-text p-1 -ml-1">
             <ChevronLeft size={24} />
           </button>
           <h1 className="text-lg font-bold text-app-text truncate max-w-[200px]">
@@ -93,25 +93,26 @@ export const NoteView: React.FC<NoteViewProps> = ({
         <div className="flex items-center gap-3">
            <button 
                 onClick={() => toggleFavorite(selectedNote!)}
-                className={selectedNote?.is_favorite ? "text-amber-500" : "text-app-text"}
+                className={selectedNote?.is_favorite ? "text-amber-500 p-1" : "text-app-text p-1"}
+                aria-label="Toggle Favorite"
               >
-                <Star size={24} fill={selectedNote?.is_favorite ? "currentColor" : "none"} />
+                <Star size={22} fill={selectedNote?.is_favorite ? "currentColor" : "none"} />
             </button>
-            <button onClick={handleTTS} className="text-app-text">
-               {isReading ? <VolumeX size={24} /> : <Volume2 size={24} />}
+            <button onClick={handleTTS} className="text-app-text p-1" aria-label="Read note aloud">
+               {isReading ? <VolumeX size={22} /> : <Volume2 size={22} />}
             </button>
         </div>
       </header>
 
-      <main className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 p-4 space-y-4">
         {selectedNote?.summary && (
-          <div className="bg-app-accent-soft p-4 rounded-xl border border-app-accent/10">
+          <div className="bg-app-accent-soft p-4 rounded-2xl border border-app-accent/15 shadow-sm">
             <h3 className="text-xs font-bold text-app-accent uppercase tracking-wider mb-2">Summary</h3>
-            <p className="text-app-text text-sm italic">{selectedNote.summary}</p>
+            <p className="text-app-text text-sm italic leading-relaxed">{selectedNote.summary}</p>
           </div>
         )}
 
-        <div className="bg-app-card p-4 rounded-xl border border-app-border min-h-[50vh]">
+        <div className="bg-app-card p-4 rounded-2xl border border-app-border shadow-sm min-h-[300px]">
            <div className="prose prose-sm max-w-none text-app-text whitespace-pre-wrap font-sans leading-relaxed">
             {selectedNote?.content}
           </div>
@@ -122,9 +123,9 @@ export const NoteView: React.FC<NoteViewProps> = ({
             topic={selectedNote.title || 'Study Concept'} 
           />
         )}
-      </main>
+      </div>
 
-      <div className="p-4 grid grid-cols-2 gap-3 border-t border-app-border bg-app-card">
+      <div className="p-4 grid grid-cols-2 gap-3 border-t border-app-border bg-app-card/95 backdrop-blur-md sticky bottom-0 z-20">
          <button 
                 onClick={() => {
                   fetchFlashcards(selectedNote!.id);

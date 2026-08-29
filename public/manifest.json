@@ -1,8 +1,53 @@
 {
-  "short_name": "StudySnap",
+  "id": "/studysnap-pro-pwa",
   "name": "StudySnap Pro: AI Learning DNA",
-  "description": "High-performance AI study platform with offline flashcards, quizzes, early learning, and intelligent study tools.",
+  "short_name": "StudySnap",
+  "description": "High-performance AI study companion with offline flashcards, interactive quizzes, speech tutor, note scanner, and early learning.",
+  "lang": "en-US",
+  "dir": "ltr",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "background_color": "#ffffff",
+  "theme_color": "#0758e8",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
+  "orientation": "portrait-primary",
+  "categories": [
+    "education",
+    "productivity",
+    "utilities",
+    "kids"
+  ],
   "icons": [
+    {
+      "src": "/favicon-16.png",
+      "type": "image/png",
+      "sizes": "16x16",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon-32.png",
+      "type": "image/png",
+      "sizes": "32x32",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon-48.png",
+      "type": "image/png",
+      "sizes": "48x48",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "type": "image/png",
+      "sizes": "180x180",
+      "purpose": "any"
+    },
     {
       "src": "/pwa-icon-192.png",
       "type": "image/png",
@@ -40,29 +85,25 @@
       "purpose": "maskable"
     }
   ],
-  "start_url": "/",
-  "scope": "/",
-  "id": "/studysnap",
-  "background_color": "#ffffff",
-  "theme_color": "#0758e8",
-  "display": "standalone",
-  "display_override": [
-    "window-controls-overlay",
-    "standalone",
-    "minimal-ui"
-  ],
-  "orientation": "any",
-  "categories": [
-    "education",
-    "productivity",
-    "utilities"
-  ],
   "shortcuts": [
     {
       "name": "Scan Notes",
       "short_name": "Scan",
       "description": "Scan and convert notes instantly",
-      "url": "/?view=scanner",
+      "url": "/?view=scanner&source=pwa_shortcut",
+      "icons": [
+        {
+          "src": "/pwa-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Flashcards",
+      "short_name": "Cards",
+      "description": "Review offline flashcards with spaced repetition",
+      "url": "/?view=flashcards&source=pwa_shortcut",
       "icons": [
         {
           "src": "/pwa-icon-192.png",
@@ -75,20 +116,7 @@
       "name": "Early Learning",
       "short_name": "Kids",
       "description": "Interactive Baby & Kids Learning Mode",
-      "url": "/?view=early-learning",
-      "icons": [
-        {
-          "src": "/pwa-icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
-      "name": "Flashcards",
-      "short_name": "Flashcards",
-      "description": "Review offline flashcards",
-      "url": "/?view=flashcards",
+      "url": "/?view=early-learning&source=pwa_shortcut",
       "icons": [
         {
           "src": "/pwa-icon-192.png",
@@ -100,8 +128,8 @@
     {
       "name": "Focus Mode",
       "short_name": "Focus",
-      "description": "Start a deep focus session",
-      "url": "/?view=focus",
+      "description": "Start a deep focus session timer",
+      "url": "/?view=focus&source=pwa_shortcut",
       "icons": [
         {
           "src": "/pwa-icon-192.png",
@@ -111,8 +139,36 @@
       ]
     }
   ],
+  "share_target": {
+    "action": "/?source=web_share",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
+  "screenshots": [
+    {
+      "src": "/pwa-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "StudySnap Pro Mobile Dashboard"
+    },
+    {
+      "src": "/pwa-icon-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "StudySnap Pro AI Study Experience"
+    }
+  ],
   "prefer_related_applications": false,
   "launch_handler": {
     "client_mode": "navigate-existing"
+  },
+  "edge_side_panel": {
+    "preferred_width": 420
   }
 }

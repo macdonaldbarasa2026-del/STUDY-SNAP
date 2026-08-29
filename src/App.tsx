@@ -131,6 +131,10 @@ import { DataService } from './services/dataService';
 import { hapticClick, hapticSuccess, hapticError } from './lib/haptics';
 import { canUseView } from './lib/featurePolicy';
 import { detectPlatform } from './lib/deviceLayout';
+import { PullToRefresh } from './components/PullToRefresh';
+import { MobileDeviceBar } from './components/MobileDeviceBar';
+import { MobileFloatingDial } from './components/MobileFloatingDial';
+import { useSwipeGesture } from './hooks/useSwipeGesture';
 
 const COLORS = [
   'bg-blue-500', 'bg-purple-500', 'bg-emerald-500', 
@@ -220,6 +224,31 @@ export default function App() {
     }
     setView(nextView);
   }, [goBack, setView, view]);
+  // Phone-friendly edge swipe-to-back gesture (iOS & Android style)
+  useSwipeGesture({
+    onSwipeRight: () => {
+      if (view !== 'home' && view !== 'login' && !isMenuOpen && !isCreateSheetOpen && !isThemePickerOpen) {
+        hapticClick();
+        goBack();
+      }
+    },
+    edgeThresholdPx: 45,
+  });
+
+  const handlePullRefresh = async () => {
+    try {
+      await fetchSubjects();
+      if (selectedSubject?.id) {
+        await fetchNotes(selectedSubject.id);
+      }
+      if (selectedNote?.id) {
+        await fetchFlashcards(selectedNote.id);
+      }
+    } catch (err) {
+      console.warn('Pull refresh error:', err);
+    }
+  };
+
   const [isQRCodeModalOpen, setIsQRCodeModalOpen] = useState(false);
   const [isOfflineHubOpen, setIsOfflineHubOpen] = useState(false);
   const [user, setUser] = useState<FirebaseUser | null>(null);
@@ -1653,109 +1682,114 @@ export default function App() {
 
       <NativeBridge />
       <main
-        className="studysnap-main flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden overscroll-y-contain"
+        className="studysnap-main flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden relative"
         style={{
-          overflowY: isMenuOpen ? 'hidden' : 'auto',
           touchAction: isMenuOpen ? 'none' : 'pan-y'
         }}
       >
-      <AppTopBar />
-      <ViewRenderer
-        view={view}
-        setView={navigateWithinView}
-        goBack={goBack}
-        userProfile={userProfile}
-        setUserProfile={setUserProfile}
-        subjects={subjects}
-        setSubjects={setSubjects}
-        notes={notes}
-        setNotes={setNotes}
-        flashcards={flashcards}
-        selectedSubject={selectedSubject}
-        setSelectedSubject={setSelectedSubject}
-        selectedNote={selectedNote}
-        setSelectedNote={setSelectedNote}
-        fetchNotes={fetchNotes}
-        fetchFlashcards={fetchFlashcards}
-        setIsMenuOpen={setIsMenuOpen}
-        setIsThemePickerOpen={setIsThemePickerOpen}
-        setIsAddingSubject={setIsAddingSubject}
-        setIsFocusMode={setIsFocusMode}
-        toggleFavorite={toggleFavorite}
-        toggleLock={toggleLock}
-        setCurrentCardIndex={setCurrentCardIndex}
-        setIsFlipped={setIsFlipped}
-        isFlipped={isFlipped}
-        currentCardIndex={currentCardIndex}
-        startQuiz={startQuiz}
-        quizFinished={quizFinished}
-        currentQuizIndex={currentQuizIndex}
-        quizQuestions={quizQuestions}
-        quizScore={quizScore}
-        selectedOption={selectedOption}
-        handleQuizAnswer={handleQuizAnswer}
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        searchResults={searchResults}
-        handleSearch={handleSearch}
-        handleResearch={handleResearch}
-        userName={userName}
-        setUserName={setUserName}
-        userEmail={user?.email || ''}
-        authIsAnonymous={!!user?.isAnonymous}
-        messages={messages}
-        onSendMessage={onSendMessage}
-        setIsLive={setIsLive}
-        setIsBroadcaster={setIsBroadcaster}
-        setLiveRoomId={setLiveRoomId}
-        isLive={isLive}
-        isBroadcaster={isBroadcaster}
-        liveRoomId={liveRoomId}
-        focusStats={focusStats}
-        skillPassport={skillPassport}
-        getAnimationConfig={getAnimationConfig}
-        handleProfileSelect={handleProfileSelect}
-        handleCapture={handleCapture}
-        researchResult={researchResult}
-        previousView={previousView}
-        currentRoom={currentRoom}
-        setIsGameZoneOpen={setIsGameZoneOpen}
-        toggleVoice={toggleVoice}
-        isVoiceEnabled={isVoiceEnabled}
-        activeVoiceUsers={activeVoiceUsers}
-        roomTab={roomTab}
-        setRoomTab={setRoomTab}
-        roomMessages={roomMessages}
-        postRoomQuestion={postRoomQuestion}
-        roomQuestions={roomQuestions}
-        answerRoomQuestion={answerRoomQuestion}
-        shareRoomResource={shareRoomResource}
-        roomResources={roomResources}
-        startGroupQuiz={startGroupQuiz}
-        roomQuizScores={roomQuizScores}
-        roomSettings={roomSettings}
-        achievements={achievements}
-        sendRoomMessage={sendRoomMessage}
-        updateRoomSettings={updateRoomSettings}
-        theme={theme}
-        handleLogout={handleLogout}
-        favoriteNotes={favoriteNotes}
-        recentNotes={recentNotes}
-        homeworkHelp={homeworkHelp}
-        homeworkInput={homeworkInput}
-        setHomeworkInput={setHomeworkInput}
-        handleHomeworkHelp={handleHomeworkHelp}
-        addToast={addToast}
-        onInstallApp={handleInstallClick}
-        onOpenQR={() => setIsQRCodeModalOpen(true)}
-        canInstall={!!deferredPrompt || (isIOS && !isStandalone)}
-        isStandalone={isStandalone}
-        isIOS={isIOS}
-        textSize={textSize}
-        setTextSize={setTextSize}
-        notificationsEnabled={notificationsEnabled}
-        setNotificationsEnabled={setNotificationsEnabled}
-      />
+        <MobileDeviceBar 
+          isDark={theme !== 'white'} 
+          onToggleTheme={() => setTheme(prev => prev === 'white' ? 'midnight' : 'white')} 
+        />
+        <AppTopBar />
+        <PullToRefresh onRefresh={handlePullRefresh} disabled={view === 'scanner' || view === 'live-classroom'}>
+          <ViewRenderer
+            view={view}
+            setView={navigateWithinView}
+            goBack={goBack}
+            userProfile={userProfile}
+            setUserProfile={setUserProfile}
+            subjects={subjects}
+            setSubjects={setSubjects}
+            notes={notes}
+            setNotes={setNotes}
+            flashcards={flashcards}
+            selectedSubject={selectedSubject}
+            setSelectedSubject={setSelectedSubject}
+            selectedNote={selectedNote}
+            setSelectedNote={setSelectedNote}
+            fetchNotes={fetchNotes}
+            fetchFlashcards={fetchFlashcards}
+            setIsMenuOpen={setIsMenuOpen}
+            setIsThemePickerOpen={setIsThemePickerOpen}
+            setIsAddingSubject={setIsAddingSubject}
+            setIsFocusMode={setIsFocusMode}
+            toggleFavorite={toggleFavorite}
+            toggleLock={toggleLock}
+            setCurrentCardIndex={setCurrentCardIndex}
+            setIsFlipped={setIsFlipped}
+            isFlipped={isFlipped}
+            currentCardIndex={currentCardIndex}
+            startQuiz={startQuiz}
+            quizFinished={quizFinished}
+            currentQuizIndex={currentQuizIndex}
+            quizQuestions={quizQuestions}
+            quizScore={quizScore}
+            selectedOption={selectedOption}
+            handleQuizAnswer={handleQuizAnswer}
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            searchResults={searchResults}
+            handleSearch={handleSearch}
+            handleResearch={handleResearch}
+            userName={userName}
+            setUserName={setUserName}
+            userEmail={user?.email || ''}
+            authIsAnonymous={!!user?.isAnonymous}
+            messages={messages}
+            onSendMessage={onSendMessage}
+            setIsLive={setIsLive}
+            setIsBroadcaster={setIsBroadcaster}
+            setLiveRoomId={setLiveRoomId}
+            isLive={isLive}
+            isBroadcaster={isBroadcaster}
+            liveRoomId={liveRoomId}
+            focusStats={focusStats}
+            skillPassport={skillPassport}
+            getAnimationConfig={getAnimationConfig}
+            handleProfileSelect={handleProfileSelect}
+            handleCapture={handleCapture}
+            researchResult={researchResult}
+            previousView={previousView}
+            currentRoom={currentRoom}
+            setIsGameZoneOpen={setIsGameZoneOpen}
+            toggleVoice={toggleVoice}
+            isVoiceEnabled={isVoiceEnabled}
+            activeVoiceUsers={activeVoiceUsers}
+            roomTab={roomTab}
+            setRoomTab={setRoomTab}
+            roomMessages={roomMessages}
+            postRoomQuestion={postRoomQuestion}
+            roomQuestions={roomQuestions}
+            answerRoomQuestion={answerRoomQuestion}
+            shareRoomResource={shareRoomResource}
+            roomResources={roomResources}
+            startGroupQuiz={startGroupQuiz}
+            roomQuizScores={roomQuizScores}
+            roomSettings={roomSettings}
+            achievements={achievements}
+            sendRoomMessage={sendRoomMessage}
+            updateRoomSettings={updateRoomSettings}
+            theme={theme}
+            handleLogout={handleLogout}
+            favoriteNotes={favoriteNotes}
+            recentNotes={recentNotes}
+            homeworkHelp={homeworkHelp}
+            homeworkInput={homeworkInput}
+            setHomeworkInput={setHomeworkInput}
+            handleHomeworkHelp={handleHomeworkHelp}
+            addToast={addToast}
+            onInstallApp={handleInstallClick}
+            onOpenQR={() => setIsQRCodeModalOpen(true)}
+            canInstall={!!deferredPrompt || (isIOS && !isStandalone)}
+            isStandalone={isStandalone}
+            isIOS={isIOS}
+            textSize={textSize}
+            setTextSize={setTextSize}
+            notificationsEnabled={notificationsEnabled}
+            setNotificationsEnabled={setNotificationsEnabled}
+          />
+        </PullToRefresh>
       </main>
 
       <AnimatePresence>
@@ -2064,6 +2098,16 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Mobile Quick Dial Floating Action Button */}
+      {view !== 'login' && !isTimeUp && !isProcessing && (
+        <MobileFloatingDial
+          currentView={view}
+          onAction={(actionId) => {
+            setView(actionId as View);
+          }}
+        />
+      )}
 
       {/* Bottom Navigation */}
       <AnimatePresence>

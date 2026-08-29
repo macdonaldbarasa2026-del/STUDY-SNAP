@@ -24,8 +24,8 @@ export const SubjectView: React.FC<SubjectViewProps> = ({
   const filteredNotes = notes.filter(note => note.title.toLowerCase().includes(searchQuery.toLowerCase()));
 
   return (
-    <div className="feature-workspace flex flex-col min-h-[100dvh] bg-app-bg">
-      <header className="sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-app-card border-b border-app-border">
+    <div className="flex flex-col w-full min-h-full bg-app-bg pb-[calc(5rem+var(--safe-bottom))]">
+      <header className="sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-app-card/95 backdrop-blur-md border-b border-app-border">
         <div className="flex items-center gap-3">
           <button onClick={onBack || (() => setView('home'))} className="rounded-xl p-2 text-app-text hover:bg-app-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-app-accent" aria-label="Go back">
             <ChevronLeft size={24} />
@@ -41,7 +41,7 @@ export const SubjectView: React.FC<SubjectViewProps> = ({
         </div>
       </header>
 
-      <main className="feature-workspace-scroll flex-1 pb-20">
+      <div className="flex-1 w-full">
         {/* Subject Header / Stats */}
         <div className="bg-app-card p-6 flex flex-col items-center gap-4 border-b border-app-border">
            <div className={`w-20 h-20 rounded-full ${selectedSubject?.color} flex items-center justify-center text-white shadow-lg`}>
@@ -105,7 +105,7 @@ export const SubjectView: React.FC<SubjectViewProps> = ({
              </div>
            )}
         </div>}
-      </main>
+      </div>
     </div>
   );
 };

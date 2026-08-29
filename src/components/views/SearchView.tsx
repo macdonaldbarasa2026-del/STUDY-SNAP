@@ -25,8 +25,8 @@ export const SearchView: React.FC<SearchViewProps> = ({
   };
 
   return (
-    <div className="feature-workspace flex flex-col min-h-[100dvh] bg-app-bg">
-      <div className="sticky top-0 z-40 bg-app-card pt-[var(--safe-top)]">
+    <div className="flex flex-col w-full min-h-full bg-app-bg pb-[calc(5rem+var(--safe-bottom))]">
+      <div className="sticky top-0 z-30 bg-app-card/95 backdrop-blur-md border-b border-app-border">
         <div className="flex items-center gap-2 px-4 py-2">
           <div className="flex-1 flex items-center gap-2 bg-app-bg px-3 h-10 rounded-xl border border-app-border focus-within:border-app-accent">
             <Search className="text-app-text-muted shrink-0" size={18} />
@@ -34,7 +34,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
               autoFocus
               type="search"
               inputMode="search"
-              placeholder="Search..."
+              placeholder="Search notes or web..."
               className="flex-1 bg-transparent text-sm text-app-text outline-none"
               value={searchQuery}
               onChange={e => { setSearchQuery(e.target.value); if (tab === 'notes') handleSearch(e.target.value); }}
@@ -52,23 +52,23 @@ export const SearchView: React.FC<SearchViewProps> = ({
           </button>
         </div>
 
-        <div className="flex border-b border-app-border px-4">
+        <div className="flex border-t border-app-border/40 px-4">
           <button 
             onClick={() => setTab('notes')} 
-            className={`flex-1 py-3 text-sm font-bold border-b-2 transition-colors ${tab === 'notes' ? 'border-app-accent text-app-accent' : 'border-transparent text-app-text-muted'}`}
+            className={`flex-1 py-2.5 text-sm font-bold border-b-2 transition-colors ${tab === 'notes' ? 'border-app-accent text-app-accent' : 'border-transparent text-app-text-muted'}`}
           >
             My Notes
           </button>
           <button 
             onClick={() => setTab('web')} 
-            className={`flex-1 py-3 text-sm font-bold border-b-2 transition-colors ${tab === 'web' ? 'border-app-accent text-app-accent' : 'border-transparent text-app-text-muted'}`}
+            className={`flex-1 py-2.5 text-sm font-bold border-b-2 transition-colors ${tab === 'web' ? 'border-app-accent text-app-accent' : 'border-transparent text-app-text-muted'}`}
           >
             Web & AI
           </button>
         </div>
       </div>
 
-      <main className="feature-workspace-scroll flex-1 pb-[var(--safe-bottom)]">
+      <div className="flex-1 w-full">
         {tab === 'web' ? (
           <div className="p-4">
              <WebResearchPanel query={searchQuery} />
@@ -102,7 +102,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
              )}
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 };
