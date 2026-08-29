@@ -14,6 +14,7 @@ import {
   Download
 } from 'lucide-react';
 import { hapticClick } from '../lib/haptics';
+import { installStudySnapPWA } from '../lib/pwaInstall';
 
 interface MobileDeviceBarProps {
   onToggleTheme?: () => void;
@@ -115,9 +116,9 @@ export const MobileDeviceBar: React.FC<MobileDeviceBarProps> = ({
         {!isStandalone && (
           <button
             type="button"
-            onClick={() => {
+            onClick={async () => {
               hapticClick();
-              window.dispatchEvent(new CustomEvent('open_pwa_install'));
+              await installStudySnapPWA();
             }}
             className="px-2 py-0.5 rounded-full bg-indigo-600/10 border border-indigo-500/30 text-indigo-600 dark:text-indigo-400 text-[9px] font-bold flex items-center gap-1 hover:bg-indigo-600 hover:text-white transition-all italic active:scale-95 shadow-xs"
             title="Install StudySnap as a Standalone Phone App"

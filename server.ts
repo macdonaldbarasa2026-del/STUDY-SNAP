@@ -344,7 +344,7 @@ async function startServer() {
       }
       const ai = getGemini();
       const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
+        model: "gemini-3.7-flash",
         contents: `Research this query using current web information and return a concise academic answer with the most relevant sources: ${query}`,
         config: {
           systemInstruction: "You are StudySnap Web Research. Prefer current, verifiable information. Clearly distinguish facts from uncertainty. Do not claim to have accessed a source unless it is present in grounding results.",
@@ -455,7 +455,7 @@ async function startServer() {
       const ai = getGemini();
       const prompt = `Analyze study history for ${userName}: ${JSON.stringify(studyHistory)}`;
       const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
+        model: "gemini-3.7-flash",
         contents: prompt,
         config: {
           systemInstruction: "You are an expert AI Study Twin. Return structured JSON with insights, focusScore, efficiencyGain.",
@@ -494,8 +494,8 @@ async function startServer() {
     try {
       const { prompt, systemInstruction } = req.body;
       const response = await generateContentWithFallback({
-        preferredModel: "gemini-2.5-flash",
-        fallbackModels: ["gemini-3.1-flash-lite", "gemini-2.5-flash"],
+        preferredModel: "gemini-3.7-flash",
+        fallbackModels: ["gemini-3.1-flash-lite", "gemini-3.7-flash"],
         contents: prompt,
         config: { 
           responseMimeType: "application/json",
@@ -523,7 +523,7 @@ async function startServer() {
       }
 
       const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
+        model: "gemini-3.7-flash",
         contents: { parts },
         config: {
           systemInstruction: "Provide conceptual explanation, steps, and practice questions.",

@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { UserProfile, Theme } from '../../types';
 import { hapticClick, triggerHaptic } from '../../lib/haptics';
+import { installStudySnapPWA } from '../../lib/pwaInstall';
 import { getStoredSpeechRate, setStoredSpeechRate, playAiVoice, stopAiVoice } from '../../lib/speech';
 
 interface SettingsViewProps {
@@ -329,9 +330,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
           <div className="flex items-center gap-2">
             <button
-              onClick={() => {
+              onClick={async () => {
                 triggerHaptic('medium');
-                window.dispatchEvent(new CustomEvent('open_pwa_install'));
+                await installStudySnapPWA();
               }}
               className="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-bold transition-all shadow-md shadow-indigo-600/20 italic text-center"
             >

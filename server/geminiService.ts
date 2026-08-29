@@ -29,8 +29,8 @@ export async function generateContentWithFallback(params: {
   maxRetries?: number;
 }): Promise<any> {
   const ai = getGemini();
-  const preferred = params.preferredModel || "gemini-2.5-flash";
-  const fallbacks = params.fallbackModels || ["gemini-3.1-flash-lite", "gemini-2.5-flash"];
+  const preferred = params.preferredModel || "gemini-3.7-flash";
+  const fallbacks = params.fallbackModels || ["gemini-3.1-flash-lite", "gemini-3.7-flash"];
   const candidateModels = [preferred, ...fallbacks.filter(m => m !== preferred)];
   const maxRetries = params.maxRetries ?? 2;
 
@@ -143,7 +143,7 @@ IMPORTANT VOICE SPOKEN RULES:
         : params.userAudioBase64;
       
       const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
+        model: "gemini-3.7-flash",
         contents: {
           parts: [
             { text: effectivePrompt },
@@ -156,7 +156,7 @@ IMPORTANT VOICE SPOKEN RULES:
     } else {
       // Text chat turn
       const chat = ai.chats.create({
-        model: "gemini-2.5-flash",
+        model: "gemini-3.7-flash",
         config: {
           systemInstruction: securedSystemInstruction,
           temperature: 0.7,
@@ -171,7 +171,7 @@ IMPORTANT VOICE SPOKEN RULES:
     console.error("[Gemini Chat/Generate Error]:", genErr);
     try {
       const fallbackRes = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
+        model: "gemini-3.1-flash-lite",
         contents: effectivePrompt,
         config: { systemInstruction }
       });
@@ -231,28 +231,41 @@ export async function handleTextToSpeech(text: string, voiceName: string = 'Zeph
   return { audio: base64Audio, voiceName };
 }
 
-// 1. High Thinking Mode (model: gemini-3.1-pro-preview, thinkingLevel: ThinkingLevel.HIGH, no maxOutputTokens)
+// 1. High Thinking Mode (model: gemini-3.1-pro-preview, thinkingLevel: ThinkingLevel.HIGH)
 export async function handleAIReasoning(prompt: string, systemInstruction?: string) {
   const ai = getGemini();
   const finalSystemInstruction = systemInstruction || "You are an elite academic tutor with deep analytical reasoning. Do not invent product ownership or user qualifications.";
-  const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
-    contents: prompt,
-    config: {
-      systemInstruction: finalSystemInstruction,
-    },
-  });
-  return response.text;
+  try {
+    const response = await ai.models.generateContent({
+      model: "gemini-3.1-pro-preview",
+      contents: prompt,
+      config: {
+        systemInstruction: finalSystemInstruction,
+        thinkingConfig: { thinkingLevel: ThinkingLevel.HIGH }
+      },
+    });
+    return response.text;
+  } catch (err) {
+    console.warn("[High Thinking Pro fallback to 3.7-flash]:", err);
+    const response = await ai.models.generateContent({
+      model: "gemini-3.7-flash",
+      contents: prompt,
+      config: {
+        systemInstruction: finalSystemInstruction,
+      },
+    });
+    return response.text;
+  }
 }
 
-// 2. Image Understanding & Analysis (model: gemini-3.1-pro-preview)
+// 2. Image Understanding & Analysis (model: gemini-3.7-flash / gemini-3.1-pro-preview)
 export async function handleImageAnalysis(imageData: string, prompt?: string) {
   const ai = getGemini();
   const data = imageData.includes(',') ? imageData.split(',')[1] : imageData;
   const mimeType = imageData.includes('image/png') ? 'image/png' : 'image/jpeg';
   
   const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
+    model: "gemini-3.7-flash",
     contents: {
       parts: [
         { text: prompt || "Analyze this image thoroughly. Extract all text, equations, diagrams, key concepts, and provide a clear, structured explanation with practical examples." },
@@ -266,13 +279,13 @@ export async function handleImageAnalysis(imageData: string, prompt?: string) {
   return response.text;
 }
 
-// 3. Video Understanding & Analysis (model: gemini-3.1-pro-preview)
+// 3. Video Understanding & Analysis (model: gemini-3.7-flash)
 export async function handleVideoAnalysis(videoData: string, mimeType: string = "video/mp4", prompt?: string) {
   const ai = getGemini();
   const data = videoData.includes(',') ? videoData.split(',')[1] : videoData;
 
   const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
+    model: "gemini-3.7-flash",
     contents: {
       parts: [
         { text: prompt || "Analyze this video for key academic information. Provide: 1. Executive Summary, 2. Key Concepts & Timestamps, 3. Important Takeaways, 4. Actionable Study Questions." },
@@ -286,24 +299,38 @@ export async function handleVideoAnalysis(videoData: string, mimeType: string = 
   return response.text;
 }
 
-// 4. Audio Transcription (model: gemini-3.5-flash)
+// 4. Audio Transcription (model: gemini-3.5-transcribe)
 export async function handleAudioTranscription(audioData: string, mimeType: string = "audio/webm", prompt?: string) {
   const ai = getGemini();
   const data = audioData.includes(',') ? audioData.split(',')[1] : audioData;
 
-  const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
-    contents: {
-      parts: [
-        { text: prompt || "Transcribe the following spoken audio accurately into text. Format with punctuation, paragraph breaks, and timestamps if multiple speakers or pauses occur." },
-        { inlineData: { data, mimeType } }
-      ]
-    },
-    config: {
-      systemInstruction: "You are a high-accuracy academic transcription engine. Return faithful, clean transcription with proper formatting."
-    }
-  });
-  return response.text;
+  try {
+    const response = await ai.models.generateContent({
+      model: "gemini-3.5-transcribe",
+      contents: {
+        parts: [
+          { inlineData: { data, mimeType } },
+          { text: prompt || "Transcribe the following spoken audio accurately into text. Format with punctuation and paragraph breaks." }
+        ]
+      }
+    });
+    return response.text;
+  } catch (err) {
+    console.warn("[Transcribe fallback to 3.7-flash]:", err);
+    const fallbackRes = await ai.models.generateContent({
+      model: "gemini-3.7-flash",
+      contents: {
+        parts: [
+          { text: prompt || "Transcribe the following spoken audio accurately into text. Format with punctuation, paragraph breaks, and timestamps if multiple speakers or pauses occur." },
+          { inlineData: { data, mimeType } }
+        ]
+      },
+      config: {
+        systemInstruction: "You are a high-accuracy academic transcription engine. Return faithful, clean transcription with proper formatting."
+      }
+    });
+    return fallbackRes.text;
+  }
 }
 
 // 5. Multi-Turn Chatbot with Roles & Dynamic Model Selection
@@ -317,8 +344,8 @@ export async function handleChatbotMessage(params: {
 }) {
   const ai = getGemini();
   const selectedModel = params.model === 'deep'
-    ? (process.env.STUDYSNAP_REASONING_MODEL || 'gemini-2.5-flash')
-    : (process.env.STUDYSNAP_FAST_MODEL || 'gemini-2.5-flash');
+    ? (process.env.STUDYSNAP_REASONING_MODEL || 'gemini-3.1-pro-preview')
+    : (process.env.STUDYSNAP_FAST_MODEL || 'gemini-3.7-flash');
   
   let sysInstruction = params.systemInstruction || "You are an empathetic, world-class academic AI tutor for StudySnap.";
   if (params.role === 'socratic') {
@@ -346,27 +373,44 @@ export async function handleChatbotMessage(params: {
     }
   }
 
-  const chat = ai.chats.create({
-    model: selectedModel,
-    config: {
-      systemInstruction: sysInstruction,
-      temperature: 0.7,
-    },
-    history: formattedHistory,
-  });
+  try {
+    const chat = ai.chats.create({
+      model: selectedModel,
+      config: {
+        systemInstruction: sysInstruction,
+        temperature: 0.7,
+      },
+      history: formattedHistory,
+    });
 
-  const response = await chat.sendMessage({ message: params.message });
-  return {
-    text: response.text || "No response generated.",
-    modelUsed: selectedModel,
-  };
+    const response = await chat.sendMessage({ message: params.message });
+    return {
+      text: response.text || "No response generated.",
+      modelUsed: selectedModel,
+    };
+  } catch (err) {
+    console.warn(`[Chat error with ${selectedModel}, falling back to 3.7-flash]:`, err);
+    const fallbackChat = ai.chats.create({
+      model: "gemini-3.7-flash",
+      config: {
+        systemInstruction: sysInstruction,
+        temperature: 0.7,
+      },
+      history: formattedHistory,
+    });
+    const fallbackRes = await fallbackChat.sendMessage({ message: params.message });
+    return {
+      text: fallbackRes.text || "No response generated.",
+      modelUsed: "gemini-3.7-flash",
+    };
+  }
 }
 
-// 7. Maps Grounding (model: gemini-3.5-flash with googleMaps tool)
+// 7. Maps Grounding (model: gemini-3.7-flash with googleMaps tool)
 export async function handleMapsGrounding(query: string) {
   const ai = getGemini();
   const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
+    model: "gemini-3.7-flash",
     contents: query,
     config: {
       tools: [{ googleMaps: {} }],
@@ -386,7 +430,7 @@ export async function handleMapsGrounding(query: string) {
   };
 }
 
-// 8. Veo Video Generation (model: veo-3.1-fast-generate-preview or veo-3.1-lite-generate-preview)
+// 8. Veo Video Generation (model: veo-3.1-lite-generate-preview)
 export async function handleStartVideoGeneration(params: {
   prompt?: string;
   imageBase64?: string;
@@ -397,7 +441,7 @@ export async function handleStartVideoGeneration(params: {
   const prompt = params.prompt || "Animate this academic illustration smoothly with cinematic visual explanation";
   const aspectRatio = params.aspectRatio || '16:9';
 
-  let config: any = {
+  const config: any = {
     numberOfVideos: 1,
     resolution: '720p',
     aspectRatio
@@ -407,7 +451,7 @@ export async function handleStartVideoGeneration(params: {
   if (params.imageBase64) {
     const data = params.imageBase64.includes(',') ? params.imageBase64.split(',')[1] : params.imageBase64;
     operation = await ai.models.generateVideos({
-      model: 'veo-3.1-fast-generate-preview',
+      model: 'veo-3.1-lite-generate-preview',
       prompt,
       image: {
         imageBytes: data,
@@ -417,7 +461,7 @@ export async function handleStartVideoGeneration(params: {
     });
   } else {
     operation = await ai.models.generateVideos({
-      model: 'veo-3.1-fast-generate-preview',
+      model: 'veo-3.1-lite-generate-preview',
       prompt,
       config
     });
@@ -450,7 +494,7 @@ export async function handleDownloadVideoUri(operationName: string) {
 export async function handleSolveAcademicProblem(problem: string) {
   const ai = getGemini();
   const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
+    model: "gemini-3.7-flash",
     contents: problem,
     config: {
       systemInstruction: "You are a world-class academic tutor. Solve the problem step-by-step with clear mathematical reasoning and explanations.",
@@ -467,7 +511,7 @@ export async function handleOCR(imageData: string) {
 export async function handleFlashcardGeneration(content: string) {
   const ai = getGemini();
   const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
+    model: "gemini-3.7-flash",
     contents: `Generate 5 high-yield flashcards (Question/Answer) from this content: ${content}`,
     config: {
       responseMimeType: "application/json",
@@ -490,7 +534,7 @@ export async function handleFlashcardGeneration(content: string) {
 export async function handleQuizGeneration(content: string) {
   const ai = getGemini();
   const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
+    model: "gemini-3.7-flash",
     contents: `Generate a 5-question multiple choice quiz from this content: ${content}`,
     config: {
       responseMimeType: "application/json",
@@ -511,4 +555,5 @@ export async function handleQuizGeneration(content: string) {
   });
   return JSON.parse(response.text || "[]");
 }
+
 

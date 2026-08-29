@@ -83,14 +83,28 @@ Provide concise, clear spoken explanations and yield immediately when the learne
           callbacks: {
             onmessage: (message: LiveServerMessage) => {
               if (!isConnected || clientWs.readyState !== WebSocket.OPEN) return;
-              if (message.toolCall) clientWs.send(JSON.stringify({ type: 'tool_call', functionCalls: message.toolCall.functionCalls }));
+              if (message.toolCall) {
+                clientWs.send(JSON.stringify({ type: 'tool_call', functionCalls: message.toolCall.functionCalls }));
+              }
               const content = message.serverContent;
-              if (content?.inputTranscription?.text) clientWs.send(JSON.stringify({ type: 'user_transcript', text: content.inputTranscription.text }));
-              if (content?.outputTranscription?.text) clientWs.send(JSON.stringify({ type: 'transcript', text: content.outputTranscription.text, sender: 'ai' }));
+              const userTranscript = content?.inputTranscription?.text || (content as any)?.inputAudioTranscription?.text;
+              if (userTranscript) {
+                clientWs.send(JSON.stringify({ type: 'user_transcript', text: userTranscript }));
+              }
+              const aiTranscript = content?.outputTranscription?.text || (content as any)?.outputAudioTranscription?.text;
+              if (aiTranscript) {
+                clientWs.send(JSON.stringify({ type: 'transcript', text: aiTranscript, sender: 'ai' }));
+              }
               const parts = message.serverContent?.modelTurn?.parts;
-              if (parts) for (const part of parts) {
-                if (part.inlineData?.data) clientWs.send(JSON.stringify({ type: 'audio', audio: part.inlineData.data, mimeType: part.inlineData.mimeType || 'audio/pcm;rate=24000' }));
-                if (part.text) clientWs.send(JSON.stringify({ type: 'transcript', text: part.text, sender: 'ai' }));
+              if (parts) {
+                for (const part of parts) {
+                  if (part.inlineData?.data) {
+                    clientWs.send(JSON.stringify({ type: 'audio', audio: part.inlineData.data, mimeType: part.inlineData.mimeType || 'audio/pcm;rate=24000' }));
+                  }
+                  if (part.text) {
+                    clientWs.send(JSON.stringify({ type: 'transcript', text: part.text, sender: 'ai' }));
+                  }
+                }
               }
               if (message.serverContent?.interrupted) clientWs.send(JSON.stringify({ type: 'interrupted' }));
               if (message.serverContent?.turnComplete) clientWs.send(JSON.stringify({ type: 'turnComplete' }));

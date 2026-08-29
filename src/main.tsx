@@ -12,10 +12,13 @@ window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault();
   (window as any).__studysnapDeferredInstallPrompt = event;
   window.dispatchEvent(new Event('studysnap-install-available'));
+  window.dispatchEvent(new CustomEvent('pwa_prompt_ready'));
 }, { once: true });
 
 window.addEventListener('appinstalled', () => {
   (window as any).__studysnapDeferredInstallPrompt = null;
+  localStorage.setItem('studysnap-is-installed', 'true');
+  window.dispatchEvent(new CustomEvent('pwa_installed_success'));
 });
 
 createRoot(document.getElementById('root')!).render(
