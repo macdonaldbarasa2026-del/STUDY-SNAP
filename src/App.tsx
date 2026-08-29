@@ -135,6 +135,7 @@ import { PullToRefresh } from './components/PullToRefresh';
 import { MobileDeviceBar } from './components/MobileDeviceBar';
 import { MobileFloatingDial } from './components/MobileFloatingDial';
 import { useSwipeGesture } from './hooks/useSwipeGesture';
+import { PWAInstallModal } from './components/PWAInstallModal';
 
 const COLORS = [
   'bg-blue-500', 'bg-purple-500', 'bg-emerald-500', 
@@ -2238,6 +2239,9 @@ export default function App() {
       </AnimatePresence>
 
       <ToastContainer toasts={toasts} onClose={removeToast} />
+      
+      {/* Smart PWA Install Modal / Standalone Launcher */}
+      <PWAInstallModal />
     </div>
   );
 }

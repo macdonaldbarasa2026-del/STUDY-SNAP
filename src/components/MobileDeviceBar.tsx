@@ -10,7 +10,8 @@ import {
   Smartphone,
   Sparkles,
   Volume2,
-  VolumeX
+  VolumeX,
+  Download
 } from 'lucide-react';
 import { hapticClick } from '../lib/haptics';
 
@@ -27,8 +28,15 @@ export const MobileDeviceBar: React.FC<MobileDeviceBarProps> = ({
   const [batteryLevel, setBatteryLevel] = useState<number | null>(null);
   const [isCharging, setIsCharging] = useState<boolean>(false);
   const [wakeLockActive, setWakeLockActive] = useState<boolean>(false);
+  const [isStandalone, setIsStandalone] = useState<boolean>(false);
 
   useEffect(() => {
+    const isStandaloneMode = 
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as any).standalone === true ||
+      window.location.search.includes('source=pwa');
+    setIsStandalone(isStandaloneMode);
+
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => setIsOnline(false);
 
@@ -102,7 +110,23 @@ export const MobileDeviceBar: React.FC<MobileDeviceBarProps> = ({
       </div>
 
       {/* Quick Mobile Toggles */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5">
+        {/* PWA Install Button when browsing on Web */}
+        {!isStandalone && (
+          <button
+            type="button"
+            onClick={() => {
+              hapticClick();
+              window.dispatchEvent(new CustomEvent('open_pwa_install'));
+            }}
+            className="px-2 py-0.5 rounded-full bg-indigo-600/10 border border-indigo-500/30 text-indigo-600 dark:text-indigo-400 text-[9px] font-bold flex items-center gap-1 hover:bg-indigo-600 hover:text-white transition-all italic active:scale-95 shadow-xs"
+            title="Install StudySnap as a Standalone Phone App"
+          >
+            <Download size={9} />
+            <span>Install</span>
+          </button>
+        )}
+
         {/* Screen Stay-Awake Toggle */}
         <button
           type="button"

@@ -317,25 +317,37 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
 
         {/* PWA & Mobile Install Banner */}
-        <div className="rounded-3xl bg-gradient-to-br from-indigo-500/10 to-purple-500/10 border border-indigo-500/20 p-4 flex items-center justify-between">
+        <div className="rounded-3xl bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-blue-500/10 border border-indigo-500/20 p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md">
-              <QrCode size={20} />
+            <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md shrink-0">
+              <Download size={20} />
             </div>
             <div>
-              <div className="text-sm font-bold text-app-text italic">Scan QR to Install on Phone</div>
-              <div className="text-xs text-app-text-muted italic">PWA Home Screen shortcut</div>
+              <div className="text-sm font-bold text-app-text italic">Install Phone App (PWA)</div>
+              <div className="text-xs text-app-text-muted italic">Fullscreen app with 100% offline study & streak alerts</div>
             </div>
           </div>
-          <button
-            onClick={() => {
-              hapticClick();
-              if (onOpenQR) onOpenQR();
-            }}
-            className="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold active:scale-95 transition-transform italic"
-          >
-            Show QR
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => {
+                triggerHaptic('medium');
+                window.dispatchEvent(new CustomEvent('open_pwa_install'));
+              }}
+              className="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-bold transition-all shadow-md shadow-indigo-600/20 italic text-center"
+            >
+              Install App
+            </button>
+            <button
+              onClick={() => {
+                hapticClick();
+                if (onOpenQR) onOpenQR();
+              }}
+              className="px-3 py-2 rounded-xl bg-app-card border border-app-border text-app-text text-xs font-bold active:scale-95 transition-transform italic"
+              title="Show Phone QR Code"
+            >
+              <QrCode size={16} />
+            </button>
+          </div>
         </div>
 
         {/* General Links */}
