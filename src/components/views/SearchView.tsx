@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Search, FileText, X } from 'lucide-react';
 import { Note } from '../../types';
-import { WebResearchPanel } from '../WebResearchPanel';
 
 interface SearchViewProps {
   searchQuery: string;
@@ -18,6 +17,11 @@ export const SearchView: React.FC<SearchViewProps> = ({
   searchQuery, searchResults, setView, onBack, setSearchQuery, handleSearch, handleResearch, setSelectedNote,
 }) => {
   const [tab, setTab] = useState<'web' | 'notes'>('notes');
+  const openGoogleSearch = () => {
+    const q = searchQuery.trim();
+    if (!q) return;
+    window.location.assign(`https://www.google.com/search?q=${encodeURIComponent(q)}`);
+  };
   const query = searchQuery.trim();
   const clearSearch = () => {
     setSearchQuery('');
@@ -34,14 +38,14 @@ export const SearchView: React.FC<SearchViewProps> = ({
               autoFocus
               type="search"
               inputMode="search"
-              placeholder="Search notes or web..."
+              placeholder={tab === 'web' ? 'Search Google...' : 'Search my notes...'}
               className="flex-1 bg-transparent text-sm text-app-text outline-none"
               value={searchQuery}
               onChange={e => { setSearchQuery(e.target.value); if (tab === 'notes') handleSearch(e.target.value); }}
               onKeyDown={e => {
                 if (e.key === 'Enter' && searchQuery.trim()) {
                   e.preventDefault();
-                  if (tab === 'web') handleResearch(searchQuery.trim()); else handleSearch(searchQuery.trim());
+                  if (tab === 'web') openGoogleSearch(); else handleSearch(searchQuery.trim());
                 }
               }}
             />
@@ -63,15 +67,32 @@ export const SearchView: React.FC<SearchViewProps> = ({
             onClick={() => setTab('web')} 
             className={`flex-1 py-2.5 text-sm font-bold border-b-2 transition-colors ${tab === 'web' ? 'border-app-accent text-app-accent' : 'border-transparent text-app-text-muted'}`}
           >
-            Web & AI
+            Google
           </button>
         </div>
       </div>
 
       <div className="flex-1 w-full">
         {tab === 'web' ? (
-          <div className="p-4">
-             <WebResearchPanel query={searchQuery} />
+          <div className="p-4 space-y-4">
+            <div className="rounded-2xl bg-app-card border border-app-border p-5 text-center">
+              <div className="mx-auto mb-3 w-14 h-14 rounded-2xl bg-white flex items-center justify-center shadow-sm">
+                <span className="text-2xl font-black" aria-hidden="true">G</span>
+              </div>
+              <h2 className="text-lg font-extrabold text-app-text">Search Google</h2>
+              <p className="mt-1 text-sm text-app-text-muted">Search the web directly through Google. No Google API key or cloud billing is used.</p>
+              <button
+                type="button"
+                onClick={openGoogleSearch}
+                disabled={!searchQuery.trim()}
+                className="mt-4 w-full min-h-12 rounded-xl bg-app-accent text-white font-extrabold disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.99]"
+              >
+                Search Google
+              </button>
+            </div>
+            <div className="rounded-xl bg-app-bg border border-app-border p-3 text-xs text-app-text-muted">
+              Google opens the results using its own website. StudySnap does not scrape or proxy Google results.
+            </div>
           </div>
         ) : (
           <div className="p-4 space-y-3">

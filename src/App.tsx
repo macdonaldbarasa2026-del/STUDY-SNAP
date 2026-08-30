@@ -132,7 +132,6 @@ import { hapticClick, hapticSuccess, hapticError } from './lib/haptics';
 import { canUseView } from './lib/featurePolicy';
 import { detectPlatform } from './lib/deviceLayout';
 import { PullToRefresh } from './components/PullToRefresh';
-import { MobileDeviceBar } from './components/MobileDeviceBar';
 import { MobileFloatingDial } from './components/MobileFloatingDial';
 import { useSwipeGesture } from './hooks/useSwipeGesture';
 import { PWAInstallModal } from './components/PWAInstallModal';
@@ -1442,7 +1441,6 @@ export default function App() {
            (window.navigator as any).standalone === true;
   });
   const [isIOS, setIsIOS] = useState(false);
-  const [showInstallPopup, setShowInstallPopup] = useState(false);
 
   useEffect(() => {
     const standalone = window.matchMedia('(display-mode: standalone)').matches ||
@@ -1450,7 +1448,6 @@ export default function App() {
 
     if (standalone) {
       setIsStandalone(true);
-      setShowInstallPopup(false);
       return;
     }
 
@@ -1462,13 +1459,12 @@ export default function App() {
       const promptEvent = (window as any).__studysnapDeferredInstallPrompt ?? null;
       if (!promptEvent) return;
       setDeferredPrompt(promptEvent);
-      if (!dismissed) setShowInstallPopup(true);
+
     };
 
     const handleBeforeInstallPrompt = () => syncInstallPrompt();
 
     const handleAppInstalled = () => {
-      setShowInstallPopup(false);
       setDeferredPrompt(null);
       setIsStandalone(true);
       (window as any).__studysnapDeferredInstallPrompt = null;
@@ -1488,7 +1484,7 @@ export default function App() {
     // iOS Safari does not expose beforeinstallprompt, so provide manual
     // Add to Home Screen instructions when the browser is not standalone.
     const iosTimer = isIosDevice && !dismissed
-      ? window.setTimeout(() => setShowInstallPopup(true), 1200)
+      ? window.setTimeout(() => window.dispatchEvent(new CustomEvent('open_pwa_install', { detail: { forceIOS: true } })), 1200)
       : undefined;
 
     return () => {
@@ -1512,7 +1508,6 @@ export default function App() {
 
     try {
       // prompt() must be called from the user's click/tap gesture.
-      setShowInstallPopup(false);
       await promptEvent.prompt();
       const { outcome } = await promptEvent.userChoice;
 
@@ -1531,11 +1526,7 @@ export default function App() {
     }
   };
 
-  const dismissInstallPopup = () => {
-    hapticClick();
-    setShowInstallPopup(false);
-    sessionStorage.setItem('studysnap-install-dismissed', 'true');
-  };
+
 
   if (authLoading || profileLoading) {
     return <NativeBoot />;
@@ -1567,26 +1558,14 @@ export default function App() {
                 <ChevronLeft size={20} />
               </button>
             ) : (
-              <div 
-                onClick={() => {
-                  hapticClick();
-                  setView('academic-profile');
-                }}
-                className="cursor-pointer shrink-0"
-                title="View Profile"
+              <button
+                type="button"
+                onClick={() => { hapticClick(); setView('academic-profile'); }}
+                className="shrink-0 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-app-accent"
+                title="Open profile"
               >
-                <ReactAvatar
-                  name={userProfile?.user_name || 'StudySnap'}
-                  size="sm"
-                  avatarStyle={(userProfile as any)?.avatar_style}
-                  iconName={(userProfile as any)?.avatar_icon}
-                  role={userProfile?.role}
-                  reputationLevel={userProfile?.reputation_level}
-                  ring={true}
-                  showBadge={false}
-                  showOnlineStatus={true}
-                />
-              </div>
+                <img src="/pwa-icon-192.png" alt="StudySnap" className="w-9 h-9 rounded-xl shadow-sm" />
+              </button>
             )}
             <div className="min-w-0">
               <h1 className="text-base font-bold tracking-tight text-app-text truncate font-serif italic">
@@ -1596,58 +1575,21 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            {/* Streak Indicator Badge */}
             <button
               type="button"
-              onClick={() => {
-                hapticClick();
-                setView('daily-challenges');
-              }}
-              className="px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-black flex items-center gap-1 active:scale-95 transition-transform italic"
-              title="Daily Streak"
-            >
-              <Flame size={14} className="fill-amber-500 text-amber-500" />
-              <span className="italic">5d</span>
-            </button>
-
-            {/* Voice AI Tutor Shortcut */}
-            <button 
-              type="button"
-              onClick={() => {
-                hapticClick();
-                setView('voice-tutor');
-              }} 
-              className="w-8 h-8 rounded-full bg-app-bg border border-app-border flex items-center justify-center text-app-text hover:text-app-accent active:scale-95 transition-transform"
-              aria-label="Open Voice AI Tutor"
-            >
-              <Mic size={16} />
-            </button>
-
-            {/* Notifications with indicator */}
-            <button 
-              type="button"
-              onClick={() => {
-                hapticClick();
-                setView('notifications');
-              }} 
-              className="w-8 h-8 rounded-full bg-app-bg border border-app-border flex items-center justify-center text-app-text hover:text-app-accent relative active:scale-95 transition-transform"
+              onClick={() => { hapticClick(); setView('notifications'); }}
+              className="w-9 h-9 rounded-xl bg-app-bg border border-app-border flex items-center justify-center text-app-text hover:text-app-accent active:scale-95 transition-transform"
               aria-label="Notifications"
             >
-              <Bell size={16} />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 border border-app-card" />
+              <Bell size={17} />
             </button>
-
-            {/* Menu Drawer Toggle */}
-            <button 
+            <button
               type="button"
-              onClick={() => {
-                hapticClick();
-                setIsMenuOpen(true);
-              }} 
-              className="w-8 h-8 rounded-full bg-app-bg border border-app-border flex items-center justify-center text-app-text hover:text-app-accent active:scale-95 transition-transform"
-              aria-label="Open all tools menu"
+              onClick={() => { hapticClick(); setIsMenuOpen(true); }}
+              className="w-9 h-9 rounded-xl bg-app-bg border border-app-border flex items-center justify-center text-app-text hover:text-app-accent active:scale-95 transition-transform"
+              aria-label="Open menu"
             >
-              <Menu size={16} />
+              <Menu size={17} />
             </button>
           </div>
         </header>
@@ -1688,10 +1630,6 @@ export default function App() {
           touchAction: isMenuOpen ? 'none' : 'pan-y'
         }}
       >
-        <MobileDeviceBar 
-          isDark={theme !== 'white'} 
-          onToggleTheme={() => setTheme(prev => prev === 'white' ? 'midnight' : 'white')} 
-        />
         <AppTopBar />
         <PullToRefresh onRefresh={handlePullRefresh} disabled={view === 'scanner' || view === 'live-classroom'}>
           <ViewRenderer
@@ -1792,56 +1730,6 @@ export default function App() {
           />
         </PullToRefresh>
       </main>
-
-      <AnimatePresence>
-        {showInstallPopup && (
-          <motion.div
-            initial={{ y: 100, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 100, opacity: 0 }}
-            className="fixed bottom-[calc(6.5rem+var(--safe-bottom))] left-3 right-3 sm:left-auto sm:right-8 sm:bottom-8 sm:w-96 z-[900]"
-          >
-            <div className="p-5 rounded-[2rem] shadow-2xl border flex flex-col gap-4 overflow-hidden relative bg-app-card border-app-border">
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 flex items-center justify-center bg-app-accent/10 text-app-accent rounded-2xl">
-                    <Download className="animate-bounce" />
-                  </div>
-                  <div>
-                    <h3 className="font-black uppercase tracking-widest text-app-text text-base">
-                      Install StudySnap
-                    </h3>
-                    <p className="text-xs opacity-70 text-app-text-muted">
-                      Add to home screen for faster access
-                    </p>
-                  </div>
-                </div>
-                <button 
-                  onClick={dismissInstallPopup}
-                  className="p-1 opacity-50 hover:opacity-100 transition-opacity"
-                >
-                  <X size={20} className="text-app-text" />
-                </button>
-              </div>
-
-              <div className="flex gap-3 mt-2">
-                <button
-                  onClick={handleInstallClick}
-                  className="flex-1 py-3 px-4 font-black uppercase tracking-[0.2em] text-[10px] transition-all active:scale-[0.98] bg-app-accent text-white rounded-2xl shadow-lg shadow-app-accent/20 hover:opacity-90"
-                >
-                  Install Now
-                </button>
-                <button
-                  onClick={dismissInstallPopup}
-                  className="px-4 py-3 font-black uppercase tracking-[0.2em] text-[10px] border border-app-border text-app-text-muted hover:text-app-text rounded-2xl"
-                >
-                  Dismiss
-                </button>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       <SideMenu />
 
@@ -2176,7 +2064,7 @@ export default function App() {
 
       {/* Contextual Action Button (CAB) */}
       <AnimatePresence>
-        {cabConfig && !showInstallPopup && !isTimeUp && !isProcessing && view !== 'alchemy' && (
+        {cabConfig && !isTimeUp && !isProcessing && view !== 'alchemy' && (
           <motion.button
             initial={{ scale: 0, opacity: 0, y: 20 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}

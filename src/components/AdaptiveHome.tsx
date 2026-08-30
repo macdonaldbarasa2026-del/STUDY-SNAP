@@ -78,8 +78,6 @@ export const AdaptiveHome: React.FC<AdaptiveHomeProps> = ({
   const [activityStats, setActivityStats] = useState<Record<string, number>>({});
   const [streakDays, setStreakDays] = useState(5);
 
-  const [isStandalone, setIsStandalone] = useState(true);
-
   useEffect(() => {
     try {
       const stored = JSON.parse(localStorage.getItem('studysnap-activity-stats') || '{}');
@@ -87,20 +85,7 @@ export const AdaptiveHome: React.FC<AdaptiveHomeProps> = ({
     } catch {
       setActivityStats({});
     }
-
-    // Check if running as a PWA
-    const checkStandalone = () => {
-      const standalone = window.matchMedia('(display-mode: standalone)').matches || (window.navigator as any).standalone;
-      setIsStandalone(standalone);
-    };
-    checkStandalone();
-    window.matchMedia('(display-mode: standalone)').addEventListener('change', checkStandalone);
   }, []);
-
-  const handleInstallClick = () => {
-    hapticClick();
-    window.dispatchEvent(new CustomEvent('open_pwa_install'));
-  };
 
   const ageGroup = userProfile?.age_group || 'adult';
   const isBaby = ageGroup === 'baby';
@@ -161,7 +146,7 @@ export const AdaptiveHome: React.FC<AdaptiveHomeProps> = ({
   ];
 
   return (
-    <div className="studysnap-content w-full max-w-xl mx-auto px-3.5 sm:px-6 py-3 sm:py-6 pb-28 sm:pb-32 space-y-4 sm:space-y-6">
+    <div className="studysnap-content w-full max-w-4xl mx-auto px-3.5 sm:px-8 py-4 sm:py-7 pb-28 sm:pb-32 space-y-4 sm:space-y-6">
       
       {/* 1. Daily Streak & Goal Card with Vector Avatar */}
       <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-800 text-white p-5 shadow-xl shadow-indigo-600/15">
@@ -243,31 +228,6 @@ export const AdaptiveHome: React.FC<AdaptiveHomeProps> = ({
           </div>
         </div>
       </section>
-
-      {/* PWA Install Banner */}
-      {!isStandalone && (
-        <section aria-label="Install App Banner">
-          <button
-            onClick={handleInstallClick}
-            className="w-full flex items-center gap-3 p-4 rounded-3xl bg-indigo-50 border border-indigo-100 dark:bg-indigo-950/40 dark:border-indigo-900/50 shadow-sm transition-all active:scale-[0.99] group text-left"
-          >
-            <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition-transform">
-              <Zap size={24} className="fill-white/20" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <h3 className="text-sm font-black italic tracking-tight font-serif text-indigo-900 dark:text-indigo-100">
-                Install StudySnap App
-              </h3>
-              <p className="text-[11px] text-indigo-700/80 dark:text-indigo-300/80 italic line-clamp-2 mt-0.5 font-medium">
-                Get full screen mode, offline access, and a home screen icon!
-              </p>
-            </div>
-            <div className="w-8 h-8 rounded-full bg-indigo-200/50 dark:bg-indigo-800/50 flex items-center justify-center shrink-0">
-              <ArrowRight size={16} className="text-indigo-700 dark:text-indigo-300 group-hover:translate-x-0.5 transition-transform" />
-            </div>
-          </button>
-        </section>
-      )}
 
       {/* 2. Story-Style Subject Bubbles (Instagram/Snapchat Carousel) */}
       <section aria-label="Learning subjects carousel" className="pt-1">

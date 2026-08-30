@@ -146,7 +146,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
     onClose?.();
   };
 
-  if (isStandalone && !forceOpen && !isOpen) {
+  if (isStandalone && !forceOpen) {
     return null;
   }
 
@@ -190,10 +190,10 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
                   <CheckCircle2 size={36} />
                 </div>
                 <h3 className="text-xl font-black italic tracking-tight font-serif text-app-text">
-                  Installing on Phone...
+                  Installing StudySnap...
                 </h3>
                 <p className="text-sm text-app-text-muted italic max-w-xs mx-auto">
-                  StudySnap Pro is now installing to your home screen with offline AI capabilities and zero browser borders.
+                  StudySnap is being added to your home screen. The app will open without browser controls.
                 </p>
               </div>
             ) : installStep === 'ios-instructions' ? (
@@ -204,10 +204,10 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
                   </div>
                   <div>
                     <h3 className="text-base font-black italic tracking-tight font-serif">
-                      Automatic Phone Install
+                      Install StudySnap
                     </h3>
                     <p className="text-xs text-app-text-muted italic">
-                      Add icon to phone home screen to run in standalone mode
+                      Install once for a clean, full-screen app experience
                     </p>
                   </div>
                 </div>
@@ -255,7 +255,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
                 <div className="flex items-center gap-3.5">
                   <div className="relative w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-blue-500 p-0.5 shadow-lg shadow-indigo-500/20 shrink-0">
                     <img 
-                      src="/pwa-icon-192.png" 
+                      src="/pwa-icon-512.png" 
                       alt="StudySnap App" 
                       className="w-full h-full object-cover rounded-[14px]"
                       onError={(e) => {

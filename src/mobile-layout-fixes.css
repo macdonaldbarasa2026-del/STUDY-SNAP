@@ -82,3 +82,23 @@ html, body, #root, .studysnap-app-shell {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Clean app viewport. Browser utility controls are kept out of the application shell. */
+.studysnap-main {
+  min-height: 0;
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .studysnap-content {
+    max-width: 72rem !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .studysnap-content {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+}

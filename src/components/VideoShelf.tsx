@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { PlayCircle, RefreshCw, ShieldCheck, Sparkles, Search, Heart } from 'lucide-react';
+import { VideoPlayerModal } from './VideoPlayerModal';
 import { YouTubeVideo, getLearningVideos } from '../services/youtube';
 
 type Age = 'baby' | 'kid' | 'teen' | 'adult';
@@ -12,11 +13,11 @@ interface VideoShelfProps {
 
 export const VideoShelf: React.FC<VideoShelfProps> = ({ age, topic = '', className = '' }) => {
   const [videos, setVideos] = useState<YouTubeVideo[]>([]);
-  const [selected, setSelected] = useState<YouTubeVideo | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [searchTopic, setSearchTopic] = useState(topic);
   const [activeCategory, setActiveCategory] = useState<string>('All');
+  const [activeVideo, setActiveVideo] = useState<YouTubeVideo | null>(null);
 
   const babyCategories = [
     { label: 'All', query: '' },
@@ -74,9 +75,6 @@ export const VideoShelf: React.FC<VideoShelfProps> = ({ age, topic = '', classNa
       const effectiveTopic = categoryQuery || queryTopic;
       const data = await getLearningVideos(age, effectiveTopic, activeCategory);
       setVideos(data || []);
-      if (data && data.length > 0 && !selected) {
-        // keep selected empty until clicked or auto-select
-      }
     } catch (e: any) {
       setError(e.message || 'Could not load learning videos.');
     } finally {
@@ -172,34 +170,7 @@ export const VideoShelf: React.FC<VideoShelfProps> = ({ age, topic = '', classNa
         </button>
       </form>
 
-      {/* Active Video Player If Selected */}
-      {selected && (
-        <div className="mb-6 p-4 rounded-3xl bg-slate-900 text-white shadow-xl space-y-3">
-          <div className="aspect-video rounded-2xl overflow-hidden bg-black">
-            <iframe
-              className="w-full h-full"
-              src={`https://www.youtube-nocookie.com/embed/${selected.videoId}?autoplay=1&rel=0&modestbranding=1`}
-              title={selected.title}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerPolicy="strict-origin-when-cross-origin"
-              allowFullScreen
-            />
-          </div>
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <h3 className="font-bold text-sm sm:text-base text-slate-100">{selected.title}</h3>
-              <p className="text-xs text-slate-400">{selected.channelTitle}</p>
-            </div>
-            <button
-              onClick={() => setSelected(null)}
-              className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold transition-colors"
-            >
-              Close Video
-            </button>
-          </div>
-        </div>
-      )}
-
+      {/* Videos open in YouTube on tap. Mobile OS/browser can hand the link to the YouTube app when installed. */}
       {/* Video Grid */}
       {loading ? (
         <div className="py-12 text-center text-slate-500 flex flex-col items-center gap-2">
@@ -220,7 +191,7 @@ export const VideoShelf: React.FC<VideoShelfProps> = ({ age, topic = '', classNa
           {videos.map((v) => (
             <button
               key={v.videoId}
-              onClick={() => setSelected(v)}
+              onClick={() => setActiveVideo(v)}
               className="group text-left rounded-2xl overflow-hidden border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-neutral-800/60 hover:border-sky-300 transition-all flex flex-col"
             >
               <div className="relative aspect-video w-full bg-slate-900 overflow-hidden">
@@ -254,7 +225,7 @@ export const VideoShelf: React.FC<VideoShelfProps> = ({ age, topic = '', classNa
 
                 <div className="mt-3 flex items-center justify-between text-[11px] font-bold text-sky-600 dark:text-sky-400">
                   <span className="flex items-center gap-1">
-                    <PlayCircle size={13} /> Watch in Safe Mode
+                    <PlayCircle size={13} /> Watch in StudySnap
                   </span>
                   {v.category && (
                     <span className="text-[10px] px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300">
@@ -266,6 +237,12 @@ export const VideoShelf: React.FC<VideoShelfProps> = ({ age, topic = '', classNa
             </button>
           ))}
         </div>
+      )}
+      {activeVideo && (
+        <VideoPlayerModal
+          video={activeVideo}
+          onClose={() => setActiveVideo(null)}
+        />
       )}
     </section>
   );

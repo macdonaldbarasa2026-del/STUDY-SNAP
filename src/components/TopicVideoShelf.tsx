@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { PlayCircle, Video, RefreshCw, Sparkles, ExternalLink, ShieldCheck } from 'lucide-react';
 import { YouTubeVideo, searchYouTubeEducational } from '../services/youtube';
-import { VideoPlayerModal } from './VideoPlayerModal';
 
 interface TopicVideoShelfProps {
   topic: string;
@@ -13,7 +12,6 @@ interface TopicVideoShelfProps {
 export const TopicVideoShelf: React.FC<TopicVideoShelfProps> = ({ topic, category, onSaveNote, className = '' }) => {
   const [videos, setVideos] = useState<YouTubeVideo[]>([]);
   const [loading, setLoading] = useState(false);
-  const [activeVideo, setActiveVideo] = useState<YouTubeVideo | null>(null);
 
   const fetchTopicVideos = async () => {
     if (!topic || topic.trim().length === 0) return;
@@ -75,7 +73,7 @@ export const TopicVideoShelf: React.FC<TopicVideoShelfProps> = ({ topic, categor
           {videos.map((v) => (
             <button
               key={v.videoId}
-              onClick={() => setActiveVideo(v)}
+              onClick={() => window.open(`https://www.youtube.com/watch?v=${encodeURIComponent(v.videoId)}`, '_blank', 'noopener,noreferrer')}
               className="group text-left rounded-2xl border border-app-border bg-neutral-50/50 dark:bg-neutral-900/50 hover:border-amber-400/50 overflow-hidden transition-all flex flex-col"
             >
               <div className="relative aspect-video w-full bg-neutral-900 overflow-hidden">
@@ -112,14 +110,6 @@ export const TopicVideoShelf: React.FC<TopicVideoShelfProps> = ({ topic, categor
         </div>
       )}
 
-      {/* Embed Modal */}
-      {activeVideo && (
-        <VideoPlayerModal
-          video={activeVideo}
-          onClose={() => setActiveVideo(null)}
-          onTakeNote={onSaveNote}
-        />
-      )}
     </div>
   );
 };

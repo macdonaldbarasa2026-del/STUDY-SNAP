@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, ExternalLink, ShieldCheck, Sparkles, CheckCircle2, Bookmark, Share2 } from 'lucide-react';
+import { X, ShieldCheck, Sparkles, CheckCircle2, Bookmark } from 'lucide-react';
 import { YouTubeVideo } from '../services/youtube';
 
 interface VideoPlayerModalProps {
@@ -28,7 +28,7 @@ export const VideoPlayerModal: React.FC<VideoPlayerModalProps> = ({ video, onClo
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[1200] bg-black/85 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+        className="fixed inset-0 z-[1200] bg-black/90 backdrop-blur-md flex items-start sm:items-center justify-center p-0 sm:p-6 overflow-y-auto"
         onClick={onClose}
       >
         <motion.div
@@ -36,11 +36,11 @@ export const VideoPlayerModal: React.FC<VideoPlayerModalProps> = ({ video, onClo
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.95, opacity: 0, y: 20 }}
           transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          className="bg-neutral-900 border border-neutral-800 rounded-3xl w-full max-w-4xl overflow-hidden shadow-2xl my-auto text-white"
+          className="bg-neutral-900 border border-neutral-800 rounded-none sm:rounded-3xl w-full max-w-4xl min-h-[100dvh] sm:min-h-0 overflow-hidden shadow-2xl my-auto text-white"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="p-4 sm:p-5 border-b border-neutral-800 flex items-center justify-between gap-4">
+          <div className="p-3 sm:p-5 border-b border-neutral-800 flex items-center justify-between gap-3 sticky top-0 bg-neutral-900 z-10">
             <div className="flex items-center gap-3 overflow-hidden">
               <div className="p-2 rounded-xl bg-indigo-500/20 text-indigo-400 shrink-0">
                 <Sparkles size={18} />
@@ -64,15 +64,6 @@ export const VideoPlayerModal: React.FC<VideoPlayerModalProps> = ({ video, onClo
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <a
-                href={`https://www.youtube.com/watch?v=${video.videoId}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-300 transition-colors"
-                title="Watch on YouTube"
-              >
-                <ExternalLink size={18} />
-              </a>
               <button
                 onClick={onClose}
                 className="p-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-300 transition-colors"
@@ -87,7 +78,7 @@ export const VideoPlayerModal: React.FC<VideoPlayerModalProps> = ({ video, onClo
           <div className="relative aspect-video w-full bg-black">
             <iframe
               className="w-full h-full"
-              src={`https://www.youtube-nocookie.com/embed/${video.videoId}?autoplay=1&rel=0&modestbranding=1`}
+              src={`https://www.youtube-nocookie.com/embed/${video.videoId}?autoplay=1&playsinline=1&rel=0&modestbranding=1`}
               title={video.title}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               referrerPolicy="strict-origin-when-cross-origin"
@@ -96,7 +87,7 @@ export const VideoPlayerModal: React.FC<VideoPlayerModalProps> = ({ video, onClo
           </div>
 
           {/* Description & Quick Notes Footer */}
-          <div className="p-5 sm:p-6 bg-neutral-900/90 space-y-4">
+          <div className="p-4 sm:p-6 bg-neutral-900/90 space-y-4">
             {video.description && (
               <p className="text-xs sm:text-sm text-neutral-300 line-clamp-2 leading-relaxed">
                 {video.description}
