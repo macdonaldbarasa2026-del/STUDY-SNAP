@@ -146,7 +146,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
     onClose?.();
   };
 
-  if (isStandalone && !forceOpen) {
+  if (isStandalone && !forceOpen && !isOpen) {
     return null;
   }
 
